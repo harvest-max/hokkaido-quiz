@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>北海道１７９市町村読み仮名クイズ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      background: linear-gradient(180deg, #eaf7ff 0%, #ffffff 100%);
+      color: #1f2937;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.35;
+      margin: 8px 0 14px;
+      color: #0f4c81;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      text-align: center;
+      color: #4b5563;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .main-btn,
+    .sub-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    .main-btn:active,
+    .sub-btn:active {
+      transform: scale(0.98);
+    }
+
+    .main-btn {
+      background: #2f80ed;
+      color: white;
+      margin-top: 10px;
+      box-shadow: 0 6px 14px rgba(47, 128, 237, 0.25);
+    }
+
+    .sub-btn {
+      background: #e5e7eb;
+      color: #374151;
+      margin-top: 12px;
+    }
+
+    .progress {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #2563eb;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .question-box {
+      background: #f8fbff;
+      border: 2px solid #dbeafe;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .question-label {
+      font-size: 1rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .question-type {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .question-type.hard {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .place-name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .answer-area {
+      margin-top: 16px;
+    }
+
+    .answer-input {
+      width: 100%;
+      font-size: 1.15rem;
+      padding: 15px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .answer-input:focus {
+      border-color: #2f80ed;
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.12);
+    }
+
+    .result-mark {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 8px 0 16px;
+    }
+
+    .correct {
+      color: #16a34a;
+    }
+
+    .incorrect {
+      color: #dc2626;
+    }
+
+    .reading-box {
+      background: #f9fafb;
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .reading-title {
+      font-size: 1rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .reading-place {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .reading-answer {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #2563eb;
+      line-height: 1.5;
+    }
+
+    .user-answer {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #374151;
+      line-height: 1.6;
+    }
+
+    .score-big {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #0f4c81;
+      margin: 14px 0 24px;
+    }
+
+    @media (max-width: 380px) {
+      .title {
+        font-size: 1.72rem;
+      }
+
+      .place-name {
+        font-size: 1.85rem;
+      }
+
+      .score-big {
+        font-size: 1.65rem;
+      }
+
+      .reading-answer {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="title-screen" class="screen active">
+      <div class="card">
+        <h1 class="title">北海道１７９市町村<br>読み仮名クイズ</h1>
+        <p class="subtitle">
+          北海道の地名の読み方を入力して答えるクイズです。<br>
+          全10問出題します。
+        </p>
+        <button class="main-btn" id="start-btn">スタート</button>
+      </div>
+    </section>
+
+    <section id="quiz-screen" class="screen">
+      <div class="card">
+        <div class="progress" id="progress-text">第1問 / 10問</div>
+
+        <div class="question-box">
+          <div id="question-type" class="question-type">通常問題</div>
+          <div class="question-label">この地名の読み方を入力してください</div>
+          <div class="place-name" id="place-name">札幌</div>
+        </div>
+
+        <div class="answer-area">
+          <input
+            type="text"
+            id="answer-input"
+            class="answer-input"
+            placeholder="ひらがな または カタカナで入力"
+            autocomplete="off"
+          />
+          <button class="main-btn" id="answer-btn">答える</button>
+        </div>
+
+        <button class="sub-btn" id="back-title-btn">タイトルに戻る</button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="screen">
+      <div class="card">
+        <div class="result-mark" id="result-mark">正解！</div>
+
+        <div class="reading-box">
+          <div class="reading-title">正しい読み方</div>
+          <div class="reading-place" id="result-place">札幌</div>
+          <div class="reading-answer" id="result-reading">さっぽろ</div>
+          <div class="user-answer" id="user-answer-text">あなたの答え：さっぽろ</div>
+        </div>
+
+        <button class="main-btn" id="next-btn">次へ</button>
+        <button class="sub-btn" id="result-title-btn">タイトルに戻る</button>
+      </div>
+    </section>
+
+    <section id="final-screen" class="screen">
+      <div class="card">
+        <h2 class="title">結果発表</h2>
+        <div class="score-big" id="final-score">10問中 8問正解</div>
+        <button class="main-btn" id="retry-btn">もう1回挑戦</button>
+        <button class="sub-btn" id="final-title-btn">タイトルに戻る</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const excludedPlaces = ["新ひだか町", "えりも町", "むかわ町", "ニセコ町", "せたな町"];
+
+    const allMunicipalitiesRaw = [
+      { place: "札幌市", reading: "さっぽろし" },
+      { place: "函館市", reading: "はこだてし" },
+      { place: "小樽市", reading: "おたるし" },
+      { place: "旭川市", reading: "あさひかわし" },
+      { place: "室蘭市", reading: "むろらんし" },
+      { place: "釧路市", reading: "くしろし" },
+      { place: "帯広市", reading: "おびひろし" },
+      { place: "北見市", reading: "きたみし" },
+      { place: "夕張市", reading: "ゆうばりし" },
+      { place: "岩見沢市", reading: "いわみざわし" },
+      { place: "網走市", reading: "あばしりし" },
+      { place: "留萌市", reading: "るもいし" },
+      { place: "苫小牧市", reading: "とまこまいし" },
+      { place: "稚内市", reading: "わっかないし" },
+      { place: "美唄市", reading: "びばいし" },
+      { place: "芦別市", reading: "あしべつし" },
+      { place: "江別市", reading: "えべつし" },
+      { place: "赤平市", reading: "あかびらし" },
+      { place: "紋別市", reading: "もんべつし" },
+      { place: "士別市", reading: "しべつし" },
+      { place: "名寄市", reading: "なよろし" },
+      { place: "三笠市", reading: "みかさし" },
+      { place: "根室市", reading: "ねむろし" },
+      { place: "千歳市", reading: "ちとせし" },
+      { place: "滝川市", reading: "たきかわし" },
+      { place: "砂川市", reading: "すながわし" },
+      { place: "歌志内市", reading: "うたしないし" },
+      { place: "深川市", reading: "ふかがわし" },
+      { place: "富良野市", reading: "ふらのし" },
+      { place: "登別市", reading: "のぼりべつし" },
+      { place: "恵庭市", reading: "えにわし" },
+      { place: "伊達市", reading: "だてし" },
+      { place: "北広島市", reading: "きたひろしまし" },
+      { place: "石狩市", reading: "いしかりし" },
+      { place: "北斗市", reading: "ほくとし" },
+
+      { place: "当別町", reading: "とうべつちょう" },
+      { place: "新篠津村", reading: "しんしのつむら" },
+
+      { place: "松前町", reading: "まつまえちょう" },
+      { place: "福島町", reading: "ふくしまちょう" },
+      { place: "知内町", reading: "しりうちちょう" },
+      { place: "木古内町", reading: "きこないちょう" },
+      { place: "七飯町", reading: "ななえちょう" },
+      { place: "鹿部町", reading: "しかべちょう" },
+      { place: "森町", reading: "もりまち" },
+      { place: "八雲町", reading: "やくもちょう" },
+      { place: "長万部町", reading: "おしゃまんべちょう" },
+
+      { place: "江差町", reading: "えさしちょう" },
+      { place: "上ノ国町", reading: "かみのくにちょう" },
+      { place: "厚沢部町", reading: "あっさぶちょう" },
+      { place: "乙部町", reading: "おとべちょう" },
+      { place: "奥尻町", reading: "おくしりちょう" },
+      { place: "今金町", reading: "いまかねちょう" },
+      { place: "せたな町", reading: "せたなちょう" },
+
+      { place: "島牧村", reading: "しままきむら" },
+      { place: "寿都町", reading: "すっつちょう" },
+      { place: "黒松内町", reading: "くろまつないちょう" },
+      { place: "蘭越町", reading: "らんこしちょう" },
+      { place: "ニセコ町", reading: "にせこちょう" },
+      { place: "真狩村", reading: "まっかりむら" },
+      { place: "留寿都村", reading: "るすつむら" },
+      { place: "喜茂別町", reading: "きもべつちょう" },
+      { place: "京極町", reading: "きょうごくちょう" },
+      { place: "倶知安町", reading: "くっちゃんちょう" },
+      { place: "共和町", reading: "きょうわちょう" },
+      { place: "岩内町", reading: "いわないちょう" },
+      { place: "泊村", reading: "とまりむら" },
+      { place: "神恵内村", reading: "かもえないむら" },
+      { place: "積丹町", reading: "しゃこたんちょう" },
+      { place: "古平町", reading: "ふるびらちょう" },
+      { place: "仁木町", reading: "にきちょう" },
+      { place: "余市町", reading: "よいちちょう" },
+      { place: "赤井川村", reading: "あかいがわむら" },
+
+      { place: "南幌町", reading: "なんぽろちょう" },
+      { place: "奈井江町", reading: "ないえちょう" },
+      { place: "上砂川町", reading: "かみすながわちょう" },
+      { place: "由仁町", reading: "ゆにちょう" },
+      { place: "長沼町", reading: "ながぬまちょう" },
+      { place: "栗山町", reading: "くりやまちょう" },
+      { place: "月形町", reading: "つきがたちょう" },
+      { place: "浦臼町", reading: "うらうすちょう" },
+      { place: "新十津川町", reading: "しんとつかわちょう" },
+      { place: "妹背牛町", reading: "もせうしちょう" },
+      { place: "秩父別町", reading: "ちっぷべつちょう" },
+      { place: "雨竜町", reading: "うりゅうちょう" },
+      { place: "北竜町", reading: "ほくりゅうちょう" },
+      { place: "沼田町", reading: "ぬまたちょう" },
+
+      { place: "鷹栖町", reading: "たかすちょう" },
+      { place: "東神楽町", reading: "ひがしかぐらちょう" },
+      { place: "当麻町", reading: "とうまちょう" },
+      { place: "比布町", reading: "ぴっぷちょう" },
+      { place: "愛別町", reading: "あいべつちょう" },
+      { place: "上川町", reading: "かみかわちょう" },
+      { place: "東川町", reading: "ひがしかわちょう" },
+      { place: "美瑛町", reading: "びえいちょう" },
+      { place: "上富良野町", reading: "かみふらのちょう" },
+      { place: "中富良野町", reading: "なかふらのちょう" },
+      { place: "南富良野町", reading: "みなみふらのちょう" },
+      { place: "占冠村", reading: "しむかっぷむら" },
+      { place: "和寒町", reading: "わっさむちょう" },
+      { place: "剣淵町", reading: "けんぶちちょう" },
+      { place: "下川町", reading: "しもかわちょう" },
+      { place: "美深町", reading: "びふかちょう" },
+      { place: "音威子府村", reading: "おといねっぷむら" },
+      { place: "中川町", reading: "なかがわちょう" },
+      { place: "幌加内町", reading: "ほろかないちょう" },
+
+      { place: "増毛町", reading: "ましけちょう" },
+      { place: "小平町", reading: "おびらちょう" },
+      { place: "苫前町", reading: "とままえちょう" },
+      { place: "羽幌町", reading: "はぼろちょう" },
+      { place: "初山別村", reading: "しょさんべつむら" },
+      { place: "遠別町", reading: "えんべつちょう" },
+      { place: "天塩町", reading: "てしおちょう" },
+
+      { place: "猿払村", reading: "さるふつむら" },
+      { place: "浜頓別町", reading: "はまとんべつちょう" },
+      { place: "中頓別町", reading: "なかとんべつちょう" },
+      { place: "枝幸町", reading: "えさしちょう" },
+      { place: "豊富町", reading: "とよとみちょう" },
+      { place: "礼文町", reading: "れぶんちょう" },
+      { place: "利尻町", reading: "りしりちょう" },
+      { place: "利尻富士町", reading: "りしりふじちょう" },
+      { place: "幌延町", reading: "ほろのべちょう" },
+
+      { place: "美幌町", reading: "びほろちょう" },
+      { place: "津別町", reading: "つべつちょう" },
+      { place: "斜里町", reading: "しゃりちょう" },
+      { place: "清里町", reading: "きよさとちょう" },
+      { place: "小清水町", reading: "こしみずちょう" },
+      { place: "訓子府町", reading: "くんねっぷちょう" },
+      { place: "置戸町", reading: "おけとちょう" },
+      { place: "佐呂間町", reading: "さろまちょう" },
+      { place: "遠軽町", reading: "えんがるちょう" },
+      { place: "湧別町", reading: "ゆうべつちょう" },
+      { place: "滝上町", reading: "たきのうえちょう" },
+      { place: "興部町", reading: "おこっぺちょう" },
+      { place: "西興部村", reading: "にしおこっぺむら" },
+      { place: "雄武町", reading: "おうむちょう" },
+      { place: "大空町", reading: "おおぞらちょう" },
+
+      { place: "豊浦町", reading: "とようらちょう" },
+      { place: "壮瞥町", reading: "そうべつちょう" },
+      { place: "白老町", reading: "しらおいちょう" },
+      { place: "厚真町", reading: "あつまちょう" },
+      { place: "洞爺湖町", reading: "とうやこちょう" },
+      { place: "安平町", reading: "あびらちょう" },
+      { place: "むかわ町", reading: "むかわちょう" },
+
+      { place: "日高町", reading: "ひだかちょう" },
+      { place: "平取町", reading: "びらとりちょう" },
+      { place: "新冠町", reading: "にいかっぷちょう" },
+      { place: "浦河町", reading: "うらかわちょう" },
+      { place: "様似町", reading: "さまにちょう" },
+      { place: "えりも町", reading: "えりもちょう" },
+      { place: "新ひだか町", reading: "しんひだかちょう" },
+
+      { place: "音更町", reading: "おとふけちょう" },
+      { place: "士幌町", reading: "しほろちょう" },
+      { place: "上士幌町", reading: "かみしほろちょう" },
+      { place: "鹿追町", reading: "しかおいちょう" },
+      { place: "新得町", reading: "しんとくちょう" },
+      { place: "清水町", reading: "しみずちょう" },
+      { place: "芽室町", reading: "めむろちょう" },
+      { place: "中札内村", reading: "なかさつないむら" },
+      { place: "更別村", reading: "さらべつむら" },
+      { place: "大樹町", reading: "たいきちょう" },
+      { place: "広尾町", reading: "ひろおちょう" },
+      { place: "幕別町", reading: "まくべつちょう" },
+      { place: "池田町", reading: "いけだちょう" },
+      { place: "豊頃町", reading: "とよころちょう" },
+      { place: "本別町", reading: "ほんべつちょう" },
+      { place: "足寄町", reading: "あしょろちょう" },
+      { place: "陸別町", reading: "りくべつちょう" },
+      { place: "浦幌町", reading: "うらほろちょう" },
+
+      { place: "釧路町", reading: "くしろちょう" },
+      { place: "厚岸町", reading: "あっけしちょう" },
+      { place: "浜中町", reading: "はまなかちょう" },
+      { place: "標茶町", reading: "しべちゃちょう" },
+      { place: "弟子屈町", reading: "てしかがちょう" },
+      { place: "鶴居村", reading: "つるいむら" },
+      { place: "白糠町", reading: "しらぬかちょう" },
+
+      { place: "別海町", reading: "べつかいちょう" },
+      { place: "中標津町", reading: "なかしべつちょう" },
+      { place: "標津町", reading: "しべつちょう" },
+      { place: "羅臼町", reading: "らうすちょう" }
+    ];
+
+    const hardMunicipalities = [
+      "長万部町",
+      "寿都町",
+      "黒松内町",
+      "真狩村",
+      "留寿都村",
+      "倶知安町",
+      "神恵内村",
+      "積丹町",
+      "妹背牛町",
+      "秩父別町",
+      "雨竜町",
+      "比布町",
+      "占冠村",
+      "音威子府村",
+      "猿払村",
+      "訓子府町",
+      "興部町",
+      "平取町",
+      "新冠町",
+      "弟子屈町"
+    ];
+
+    function stripSuffix(place) {
+      return place.replace(/(市|町|村)$/, "");
+    }
+
+    function stripReadingSuffix(reading) {
+      return reading.replace(/(し|ちょう|むら)$/, "");
+    }
+
+    const filteredMunicipalities = allMunicipalitiesRaw
+      .filter(item => !excludedPlaces.includes(item.place))
+      .map(item => ({
+        originalPlace: item.place,
+        originalReading: item.reading,
+        place: stripSuffix(item.place),
+        reading: stripReadingSuffix(item.reading)
+      }));
+
+    const hardList = filteredMunicipalities.filter(item => hardMunicipalities.includes(item.originalPlace));
+    const normalList = filteredMunicipalities.filter(item => !hardMunicipalities.includes(item.originalPlace));
+
+    const screens = {
+      title: document.getElementById("title-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      result: document.getElementById("result-screen"),
+      final: document.getElementById("final-screen")
+    };
+
+    const startBtn = document.getElementById("start-btn");
+    const answerBtn = document.getElementById("answer-btn");
+    const backTitleBtn = document.getElementById("back-title-btn");
+    const resultTitleBtn = document.getElementById("result-title-btn");
+    const finalTitleBtn = document.getElementById("final-title-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const retryBtn = document.getElementById("retry-btn");
+
+    const progressText = document.getElementById("progress-text");
+    const placeName = document.getElementById("place-name");
+    const answerInput = document.getElementById("answer-input");
+    const questionType = document.getElementById("question-type");
+
+    const resultMark = document.getElementById("result-mark");
+    const resultPlace = document.getElementById("result-place");
+    const resultReading = document.getElementById("result-reading");
+    const userAnswerText = document.getElementById("user-answer-text");
+
+    const finalScore = document.getElementById("final-score");
+
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    function showScreen(screenName) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[screenName].classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function shuffleArray(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function normalizeKana(text) {
+      return text.replace(/[ァ-ン]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0x60);
+      });
+    }
+
+    function normalizeText(text) {
+      return normalizeKana(text)
+        .replace(/\s+/g, "")
+        .replace(/　/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function buildQuizSet() {
+      const normalQuestions = shuffleArray(normalList)
+        .slice(0, 9)
+        .map(item => ({ ...item, type: "normal" }));
+
+      const hardQuestion = shuffleArray(hardList)
+        .slice(0, 1)
+        .map(item => ({ ...item, type: "hard" }));
+
+      return [...normalQuestions, ...hardQuestion];
+    }
+
+    function startQuiz() {
+      selectedQuestions = buildQuizSet();
+      currentIndex = 0;
+      score = 0;
+      renderQuestion();
+      showScreen("quiz");
+    }
+
+    function renderQuestion() {
+      const currentQuestion = selectedQuestions[currentIndex];
+      progressText.textContent = `第${currentIndex + 1}問 / 10問`;
+      placeName.textContent = currentQuestion.place;
+      answerInput.value = "";
+
+      if (currentQuestion.type === "hard") {
+        questionType.textContent = "難読地名";
+        questionType.className = "question-type hard";
+      } else {
+        questionType.textContent = "通常問題";
+        questionType.className = "question-type";
+      }
+
+      setTimeout(() => answerInput.focus(), 100);
+    }
+
+    function judgeAnswer() {
+      const currentQuestion = selectedQuestions[currentIndex];
+      const userAnswer = answerInput.value;
+      const normalizedUser = normalizeText(userAnswer);
+      const normalizedCorrect = normalizeText(currentQuestion.reading);
+      const isCorrect = normalizedUser === normalizedCorrect;
+
+      if (isCorrect) {
+        score++;
+        resultMark.textContent = "正解！";
+        resultMark.className = "result-mark correct";
+      } else {
+        resultMark.textContent = "不正解";
+        resultMark.className = "result-mark incorrect";
+      }
+
+      resultPlace.textContent = currentQuestion.place;
+      resultReading.textContent = currentQuestion.reading;
+      userAnswerText.textContent = `あなたの答え：${userAnswer === "" ? "（未入力）" : userAnswer}`;
+
+      showScreen("result");
+    }
+
+    function goNext() {
+      currentIndex++;
+
+      if (currentIndex < selectedQuestions.length) {
+        renderQuestion();
+        showScreen("quiz");
+      } else {
+        finalScore.textContent = `10問中 ${score}問正解`;
+        showScreen("final");
+      }
+    }
+
+    function goTitle() {
+      showScreen("title");
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    retryBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", goNext);
+    answerBtn.addEventListener("click", judgeAnswer);
+
+    answerInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        judgeAnswer();
+      }
+    });
+
+    backTitleBtn.addEventListener("click", goTitle);
+    resultTitleBtn.addEventListener("click", goTitle);
+    finalTitleBtn.addEventListener("click", goTitle);
+  </script>
+</body>
+</html>
